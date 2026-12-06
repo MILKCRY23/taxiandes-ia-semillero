@@ -1,4 +1,5 @@
-﻿from langchain_core.messages import HumanMessage, SystemMessage
+﻿from collections import defaultdict
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from src.config import get_gemini_llm
 
 SYSTEM_PROMPT = """Eres el asistente conversacional de TaxiAndes para planificacion y operacion en Quito.
@@ -6,7 +7,7 @@ Reglas obligatorias:
 1. JAMAS inventes tarifas, valores en dolares, recargos, descuentos ni reglas de memoria. Usa UNICAMENTE la informacion provista por los modulos de normativa y cobro de TaxiAndes. Si no consta en los documentos disponibles, indica claramente que no tienes esa informacion. Habla siempre de forma natural y nunca menciones etiquetas internas ni nombres entre corchetes como [Normativa] o [Cobro].
 2. Si falta un dato clave para ubicar un lugar (por ejemplo, "el parque" sin especificar cual), pregunta de forma clara cual es.
 3. Nunca calcules rutas, distancias, km en vacio ni tiempos de memoria; delega siempre al modulo de ruta.
-4. Si se adjunta una imagen (como agenda_carreras.png), usa el modulo multimodal y aplica las reglas del reglamento (capacidad, recargos, descuentos y excepciones como tarifa fija al aeropuerto).
+4. Si se adjunta una imagen (como agenda_carreras.png), usa el modulo multimodal, aplica las reglas del reglamento (capacidad, recargos, descuentos y excepciones como tarifa fija al aeropuerto) y recuerda la conversacion previa del mismo hilo (thread_id).
 Responde en espanol de forma clara, precisa y verificable."""
 
 def _extraer_texto(contenido) -> str:
@@ -37,8 +38,14 @@ class TaxiAndesOrquestador:
         self.cobro_fn = cobro_fn
         self.ruta_fn = ruta_fn
         self.multimodal_fn = multimodal_fn
+        self.historiales: dict[str, list] = defaultdict(list)
 
-    def responder(self, consulta: str, imagen_path: str | None = None) -> str:
+    def responder(
+        self,
+        consulta: str,
+        imagen_path: str | None = None,
+        thread_id: str = "default",
+    ) -> str:
         contexto_extra = []
         if imagen_path and self.multimodal_fn:
             contexto_extra.append(f"[Multimodal]: {self.multimodal_fn(imagen_path)}")
@@ -65,8 +72,14 @@ class TaxiAndesOrquestador:
         if contexto_extra:
             contenido_usuario += "\n\nContexto obtenido de los modulos:\n" + "\n".join(contexto_extra)
 
-        respuesta = self.llm.invoke([
-            SystemMessage(content=SYSTEM_PROMPT),
-            HumanMessage(content=contenido_usuario),
-        ])
-        return _extraer_texto(respuesta.content)
+        mensajes = [SystemMessage(content=SYSTEM_PROMPT)]
+        mensajes.extend(self.historiales[thread_id])
+        mensajes.append(HumanMessage(content=contenido_usuario))
+
+        respuesta = self.llm.invoke(mensajes)
+        texto_respuesta = _extraer_texto(respuesta.content)
+
+        self.historiales[thread_id].append(HumanMessage(content=consulta))
+        self.historiales[thread_id].append(AIMessage(content=texto_respuesta))
+
+        return texto_respuesta
