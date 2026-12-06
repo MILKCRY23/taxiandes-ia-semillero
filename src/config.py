@@ -9,7 +9,7 @@ def get_gemini_llm(temperature: float = 0.2) -> ChatGoogleGenerativeAI:
     if not api_key:
         raise ValueError("Falta GOOGLE_API_KEY en el archivo .env")
     return ChatGoogleGenerativeAI(
-        model="gemini-2.5-flash",
+        model="gemini-3.1-flash-lite",
         temperature=temperature,
         google_api_key=api_key,
     )
@@ -19,6 +19,6 @@ def get_gemini_embeddings() -> GoogleGenerativeAIEmbeddings:
     if not api_key:
         raise ValueError("Falta GOOGLE_API_KEY en el archivo .env")
     return GoogleGenerativeAIEmbeddings(
-        model="text-embedding-004",
+        model="gemini-embedding-001",
         google_api_key=api_key,
     )

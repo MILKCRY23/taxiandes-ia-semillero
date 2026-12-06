@@ -9,6 +9,19 @@ Reglas:
 4. Si se adjunta o menciona una imagen, usa el modulo multimodal.
 Responde en espanol de forma clara y precisa."""
 
+def _extraer_texto(contenido) -> str:
+    if isinstance(contenido, str):
+        return contenido
+    if isinstance(contenido, list):
+        partes = []
+        for bloque in contenido:
+            if isinstance(bloque, str):
+                partes.append(bloque)
+            elif isinstance(bloque, dict) and "text" in bloque:
+                partes.append(bloque["text"])
+        return "\n".join(partes)
+    return str(contenido)
+
 class TaxiAndesOrquestador:
     def __init__(self, normativa_fn=None, lugares_fn=None, ruta_fn=None, multimodal_fn=None):
         self.llm = get_gemini_llm(temperature=0.2)
@@ -27,7 +40,8 @@ class TaxiAndesOrquestador:
             "entre: NORMATIVA, LUGARES, RUTA, MULTIMODAL, GENERAL.\n"
             f"Consulta: {consulta}"
         )
-        intenciones = self.llm.invoke([HumanMessage(content=router_prompt)]).content.upper()
+        raw_intenciones = self.llm.invoke([HumanMessage(content=router_prompt)]).content
+        intenciones = _extraer_texto(raw_intenciones).upper()
 
         if "NORMATIVA" in intenciones and self.normativa_fn:
             contexto_extra.append(f"[Normativa]: {self.normativa_fn(consulta)}")
@@ -44,4 +58,4 @@ class TaxiAndesOrquestador:
             SystemMessage(content=SYSTEM_PROMPT),
             HumanMessage(content=contenido_usuario),
         ])
-        return respuesta.content
+        return _extraer_texto(respuesta.content)
