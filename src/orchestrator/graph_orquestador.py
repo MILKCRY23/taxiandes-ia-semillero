@@ -3,7 +3,7 @@ from src.config import get_gemini_llm
 
 SYSTEM_PROMPT = """Eres el asistente conversacional de TaxiAndes para planificacion y operacion en Quito.
 Reglas obligatorias:
-1. Nunca inventes valores de tarifas ni calcules cobros de memoria; usa exclusivamente el modulo de normativa / cobro.
+1. JAMAS inventes tarifas, valores en dolares, recargos, descuentos ni reglas de memoria. Usa UNICAMENTE la informacion provista en [Normativa] o [Cobro]. Si no aparece en esos datos, indica claramente que no tienes esa informacion en los documentos disponibles.
 2. Si falta un dato clave para ubicar un lugar (por ejemplo, "el parque" sin especificar cual), pregunta de forma clara cual es.
 3. Nunca calcules rutas, distancias, km en vacio ni tiempos de memoria; delega siempre al modulo de ruta.
 4. Si se adjunta una imagen (como agenda_carreras.png), usa el modulo multimodal y aplica las reglas del reglamento (capacidad, recargos, descuentos y excepciones como tarifa fija al aeropuerto).
@@ -31,7 +31,7 @@ class TaxiAndesOrquestador:
         ruta_fn=None,
         multimodal_fn=None,
     ):
-        self.llm = get_gemini_llm(temperature=0.2)
+        self.llm = get_gemini_llm(temperature=0.1)
         self.normativa_fn = normativa_fn
         self.lugares_fn = lugares_fn
         self.cobro_fn = cobro_fn
