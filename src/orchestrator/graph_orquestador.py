@@ -46,12 +46,13 @@ class TaxiAndesOrquestador:
         router_prompt = (
             "Clasifica la consulta en una o mas etiquetas separadas por coma "
             "entre: NORMATIVA, LUGARES, COBRO, RUTA, MULTIMODAL, GENERAL.\n"
+            "Usa NORMATIVA siempre que se pregunte por tarifas, carrera minima, descuentos, recargos, ordenanzas o reglas.\n"
             f"Consulta: {consulta}"
         )
         raw_intenciones = self.llm.invoke([HumanMessage(content=router_prompt)]).content
         intenciones = _extraer_texto(raw_intenciones).upper()
 
-        if "NORMATIVA" in intenciones and self.normativa_fn:
+        if ("NORMATIVA" in intenciones or "COBRO" in intenciones) and self.normativa_fn:
             contexto_extra.append(f"[Normativa]: {self.normativa_fn(consulta)}")
         if ("LUGARES" in intenciones or "RUTA" in intenciones) and self.lugares_fn:
             contexto_extra.append(f"[Lugares]: {self.lugares_fn(consulta)}")
