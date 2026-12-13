@@ -1,14 +1,26 @@
-﻿from src.orchestrator.graph_orquestador import ejecutar_turno
+﻿from src.agents.lugares_agent import buscar_lugar
+from src.agents.multimodal_agent import analizar_imagen_agenda
+from src.agents.normativa_agent import consultar_normativa
+from src.orchestrator.graph_orquestador import TaxiAndesOrquestador
+from src.tools.ruta_tool import calcular_ruta
 
 
 def main() -> None:
     print("=" * 60)
     print("TaxiAndes - Asistente Conversacional (Quito)")
     print("Escribe tu consulta o 'salir' para terminar.")
-    print("Si deseas analizar una imagen, escribe: imagen: ruta/a/imagen.png")
+    print("Para analizar una agenda, escribe: imagen: ruta/a/imagen.png")
     print("=" * 60)
 
-    historial: list[str] = []
+    orq = TaxiAndesOrquestador(
+        normativa_fn=consultar_normativa,
+        lugares_fn=buscar_lugar,
+        ruta_fn=lambda q: calcular_ruta.invoke({
+            "origen": {"lat": -0.210862, "lon": -78.483207},
+            "destino": {"lat": -0.145468, "lon": -78.490646},
+        }),
+        multimodal_fn=analizar_imagen_agenda,
+    )
 
     while True:
         try:
@@ -23,22 +35,18 @@ def main() -> None:
             print("Hasta luego.")
             break
 
-        ruta_imagen = None
         mensaje = entrada
-
         if entrada.lower().startswith("imagen:"):
-            ruta_imagen = entrada.split(":", 1)[1].strip()
-            mensaje = "Analiza esta agenda de carreras y calcula el orden y cobros."
+            ruta_img = entrada.split(":", 1)[1].strip()
+            mensaje = (
+                f"Analiza esta agenda de carreras ({ruta_img}) y calcula el orden y cobros."
+            )
 
-        respuesta = ejecutar_turno(
-            mensaje=mensaje,
-            historial=historial,
-            ruta_imagen=ruta_imagen,
+        respuesta = orq.responder(
+            mensaje,
+            thread_id="sesion_interactiva",
         )
-
         print(f"\nTaxiAndes: {respuesta}")
-        historial.append(f"Usuario: {mensaje}")
-        historial.append(f"Asistente: {respuesta}")
 
 
 if __name__ == "__main__":
