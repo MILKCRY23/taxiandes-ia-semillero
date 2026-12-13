@@ -29,3 +29,17 @@ Proyecto del **Semillero de Inteligencia Artificial** desarrollado por el equipo
 - **System Prompt y Few Shot JSON (Clase 3):** El `SYSTEM_PROMPT` fija rol, restricciones anti-alucinación, desambiguación y delegación a tools; para extraer paradas desde `agenda_carreras.png` o consultas multi-parada se estructuran salidas JSON con ejemplos *Few Shot* (pasajero, origen, destino, hora y observaciones de equipaje o edad).
 - **Fallo de búsqueda semántica y mitigación (Clase 4):** Expresiones ambiguas o coloquiales como "el parque" o variaciones de escritura pueden devolver candidatos múltiples o imprecisos; se mitiga guardando campos estructurados (`Nombre`, `Sector`, `Parroquia`, `LATITUD`, `LONGITUD`) en `metadata` y pidiendo aclaración cuando hay ambigüedad.
 - **Experimentos de `top_k` (Clase 5):** Se contrastan valores bajos (`k=2` o `k=3`) frente a valores mayores (`k=5` o `k=6`) en las colecciones de Chroma con métrica coseno: un `top_k` acotado evita ruido en consultas normativas, mientras que un `top_k` moderado (`3`–`5`) ayuda a detectar múltiples lugares al desambiguar.
+
+## Instalacion y uso local
+1. Clonar el repositorio: git clone [https://github.com/MILKCRY23/taxiandes-ia-semillero.git](https://github.com/MILKCRY23/taxiandes-ia-semillero.git)
+2. Entrar a la carpeta: cd taxiandes-ia-semillero
+3. Crear y activar el entorno virtual (Python 3.12): python -m venv .venv y .\.venv\Scripts\Activate.ps1
+4. Instalar todas las dependencias: pip install -r requirements.txt
+5. Crear el archivo .env a partir de .env.example y configurar GOOGLE_API_KEY.
+6. Ejecutar pruebas de verificacion:
+   - python -m tests.test_flujo_integrado
+   - python -m tests.test_integracion_completa
+   - python -m tests.test_escenario_video_mock
+
+## Video de presentacion
+Enlace al video: Pendiente de subir (se agregara aqui antes de enviar la entrega).
