@@ -36,7 +36,9 @@ Proyecto del **Semillero de Inteligencia Artificial** desarrollado por el equipo
 3. Crear y activar el entorno virtual (Python 3.12): python -m venv .venv y .\.venv\Scripts\Activate.ps1
 4. Instalar todas las dependencias: pip install -r requirements.txt
 5. Crear el archivo .env a partir de .env.example y configurar GOOGLE_API_KEY.
-6. Ejecutar pruebas de verificacion:
+6. Iniciar el asistente en modo chat interactivo:
+   - python main.py
+7. Ejecutar pruebas de verificacion:
    - python -m tests.test_flujo_integrado
    - python -m tests.test_integracion_completa
    - python -m tests.test_escenario_video_mock
