@@ -45,3 +45,6 @@ Proyecto del **Semillero de Inteligencia Artificial** desarrollado por el equipo
 
 ## Video de presentacion
 Enlace al video: Pendiente de subir (se agregara aqui antes de enviar la entrega).
+## Video Demostrativo
+* [Ver demostración del proyecto TaxiAndes en Google Drive](https://drive.google.com/file/d/1RY55Ik2p2zyrnXksfb9NjWCvY2suFvYv/view?usp=sharing)
+
